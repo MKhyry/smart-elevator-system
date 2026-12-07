@@ -47,7 +47,7 @@ Full wiring is in [`Smart_Elevator_Connection_Guide.md`](hardware/Smart_Elevator
 | Scheduling | SCAN |
 | Program structure | One non-blocking loop with a 1 ms timer tick |
 
-Main firmware: [`firmware/xc8/Smart_Elevator_XC8.c`](firmware/xc8/Smart_Elevator_XC8.c)
+Main firmware: [`firmware/xc8/Smart_Elevator_XC8.c`](firmware/Smart_Elevator_XC8.c)
 
 ## Getting Started
 
