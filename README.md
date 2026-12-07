@@ -1,31 +1,61 @@
 # Smart Elevator System
 
-An embedded systems project that simulates an intelligent five-floor elevator using the **PIC16F877A microcontroller**.
+A working five-floor elevator model controlled by a **PIC16F877A microcontroller**.
 
-The system is designed to improve traditional elevator operation through intelligent request scheduling, load estimation, and safety management. Instead of processing requests using a simple FIFO approach, it uses the **SCAN (Elevator) Scheduling Algorithm** to organize requests based on the elevator's current floor and direction of movement.
-
-The elevator handles both external floor requests and internal destination selections while continuously monitoring cabin load and emergency conditions.
+The elevator uses real floor switches to know where the cabin is, serves requests with the **SCAN (elevator) scheduling algorithm**, moves at an adjustable slow speed using PWM, and stops safely on overload, emergency, or sensor faults.
 
 ## Features
 
-- **Intelligent Scheduling:** Implements the SCAN algorithm to prioritize requests along the current direction of movement and reduce unnecessary elevator trips.
-- **Request Management:** Handles external UP/DOWN requests separately from internal destination requests, with support for multiple pending requests.
-- **Load Estimation:** Uses the PIC's ADC to estimate the approximate cabin weight.
-- **Overload Prevention:** Prevents elevator movement when the estimated load exceeds the maximum capacity and activates visual and audio warnings.
-- **Emergency Mode:** Overrides normal scheduling and directs the elevator to Floor 1, while maintaining overload protection.
-- **LCD Monitoring:** Uses a 20x4 LCD to display the current floor, movement direction, cabin load, pending requests, and system warnings.
-- **Destination Indicators:** Uses LEDs inside the cabin to indicate selected floors and turns them OFF when the corresponding requests are served.
+- **Floor switches:** One switch per floor tells the controller the exact cabin position. The motor stops when the requested floor's switch is detected, not after a fixed time.
+- **Simple requests:** One keypad key per floor (1–5). The floor's LED stays on until the cabin arrives. No duplicate requests, and new requests are accepted while moving.
+- **SCAN scheduling:** The elevator keeps its direction, stops at requested floors on the way, then reverses to serve the rest. When idle it goes to the nearest request first.
+- **Smooth motor control:** PWM speed control with a soft start. Direction changes only after the motor has stopped.
+- **Emergency mode (key A):** Cancels all requests, returns to Floor 1, sounds the buzzer, and stays disabled until reset.
+- **Overload protection:** A potentiometer simulates the cabin load. Above the limit the motor stops, the buzzer sounds, and the LCD shows a warning. Movement resumes when the load is reduced.
+- **Fault detection:** Stops and shows the reason for multiple active switches, lost switch, wrong floor sequence, end-of-travel, and travel timeout. Faults stay until reset.
+- **20x4 LCD:** Shows the floor, direction, pending requests, load, and status or warnings.
 
-## System Specifications
+## Controls
 
-| Specification | Value |
+| Key | Action |
 |---|---|
-| Microcontroller | PIC16F877A |
-| Number of Elevators | 1 |
-| Number of Floors | 5 |
-| Scheduling Algorithm | SCAN |
-| Programming Language | Embedded C |
+| 1 – 5 | Request that floor |
+| A | Emergency |
+| Other keys | Unused |
+
+Reset button: clears emergency and fault states.
+
+## Hardware
+
+| Part | Used |
+|---|---|
+| Microcontroller | PIC16F877A, 8 MHz crystal |
+| Display | 20x4 LCD (4-bit mode) |
+| Input | 4x4 keypad, 5 floor switches, potentiometer (simulated load) |
+| Motor | 9 V DC motor with L293D driver |
+| Indicators | 5 floor LEDs, buzzer |
+| Supply | 5 V regulated for logic, 9 V for the motor, common ground |
+
+Full wiring is in [`Smart_Elevator_Connection_Guide.md`](hardware/Smart_Elevator_Connection_Guide.md).
+
+## Software
+
+| Item | Value |
+|---|---|
+| Language | Embedded C |
 | Compiler | MPLAB XC8 |
-| Simulation Software | Proteus 8 |
-| Display | 20x4 LCD |
+| Scheduling | SCAN |
+| Program structure | One non-blocking loop with a 1 ms timer tick |
+
+Main firmware: [`firmware/xc8/Smart_Elevator_XC8.c`](firmware/xc8/Smart_Elevator_XC8.c)
+
+## Getting Started
+
+1. Wire the circuit following the connection guide.
+2. Open the firmware in MPLAB X (PIC16F877A, XC8) and build it.
+3. Program the PIC.
+4. Calibrate on your own model:
+   - Set the motor speed with `PWM_UP_PERMILLE` and `PWM_DOWN_PERMILLE`.
+   - Place each floor switch so it stays pressed while the cabin brakes.
+   - Adjust the safety timeout `TRAVEL_TIMEOUT_MS` to about twice the slowest floor-to-floor time.
 
